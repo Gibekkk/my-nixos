@@ -146,11 +146,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796260032,
-        "narHash": "sha256-coUhGVI6T+9d6lTXaQpztkEmp894tqqNd783k0IxP6A=",
+        "lastModified": 1794798986,
+        "narHash": "sha256-cMnLIbiqkBi+vOso0mbxI0rjqwV9BFjgKqbaEkvWcWg=",
         "ref": "refs/heads/main",
-        "rev": "f221499283b524f8a4c6e0c57aef111993595a8e",
-        "revCount": 56021,
+        "rev": "16dd36bb38cefe73d9c0c519bda65fdca7b6cfb5",
+        "revCount": 54530,
         "type": "git",
         "url": "https://github.com/nix-community/NUR"
       },
