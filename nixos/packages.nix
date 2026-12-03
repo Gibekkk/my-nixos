@@ -46,7 +46,7 @@ in
 {
   nixpkgs.config.allowUnfree = true;
   nixpkgs.config.permittedInsecurePackages = [
-    "electron-41.10.7"
+    "electron-42.11.18"
     "ventoy-gtk3-1.1.12"
   ];
 
