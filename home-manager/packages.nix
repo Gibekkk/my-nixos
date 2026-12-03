@@ -16,7 +16,7 @@
     vesktop
     godot
     nur.repos.mio.futo-notes
-    winbox
+    winbox3
 
 
     # Coding
