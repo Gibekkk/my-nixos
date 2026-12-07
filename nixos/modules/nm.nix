@@ -32,6 +32,9 @@
   # Miracast sink connects back to PC (RTSP). RDP/3389 is owned by modules/rdp.nix.
   networking.firewall = {
     allowedTCPPorts = [ 7236 7250 ];
-    allowedUDPPorts = [ 7236 5353 ];
+    allowedUDPPorts = [ 7236 5353 5678 20561 ];
+    allowedUDPPortRanges = [
+      { from = 40000; to = 50000; }
+    ];
   };
 }

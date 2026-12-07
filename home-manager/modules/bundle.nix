@@ -18,7 +18,6 @@
     ./rainmeter/rainmeter.nix   # desktop clock widget; pick conky/rainmeter in home.nix
     ./dolphin.nix
     ./node.nix
-    ./winbox.nix
     #./qt.nix
 
   ];
