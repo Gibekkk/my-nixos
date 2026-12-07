@@ -127,7 +127,7 @@
       kwin."Walk Through Windows of Current Application (Reverse)" = [ ];
       kwin."Walk Through Windows of Current Application Alternative" = [ ];
       kwin."Walk Through Windows of Current Application Alternative (Reverse)" = [ ];
-      kwin."Window Above Other Windows" = [ ];
+      kwin."Window Above Other Windows" = [ "Meta+W" ];
       kwin."Window Below Other Windows" = [ ];
       kwin."Window Close" = "Alt+Q";
       kwin."Window Custom Quick Tile Bottom" = [ ];
@@ -145,7 +145,7 @@
       kwin."Window Move" = [ ];
       kwin."Window Move Center" = [ ];
       kwin."Window No Border" = [ ];
-      kwin."Window On All Desktops" = [ ];
+      kwin."Window On All Desktops" = [ "Meta+X" ];
       kwin."Window One Desktop Down" = [ ];
       kwin."Window One Desktop Up" = [ ];
       kwin."Window One Desktop to the Left" = "Alt+Shift+A";
