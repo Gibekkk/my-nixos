@@ -16,7 +16,7 @@
     vesktop
     godot
     nur.repos.mio.futo-notes
-    pkgs-unstable.winbox
+    winbox
 
 
     # Coding
