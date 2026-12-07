@@ -32,6 +32,13 @@ let
 
       run() { exec ${krdp}/bin/krdpserver --plasma --port ${toString cfg.port} "$@"; }
 
+      # No graphical session (e.g. after logging out to switch user): krdpserver
+      # would abort at startup ("could not connect to display"), so do nothing
+      if [ -z "''${WAYLAND_DISPLAY:-}" ] || [ ! -S "''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/''${WAYLAND_DISPLAY}" ]; then
+        echo "krdp: no Wayland session; not starting."
+        exit 0
+      fi
+
       tailscale_ip() {
         local line kind addr
         line=$(ip -4 -o addr show dev tailscale0 2>/dev/null | head -n1) || return 0
@@ -107,6 +114,10 @@ in
         StartLimitIntervalSec = 300;
         StartLimitBurst = 5;
       };
+      # Stop together with the graphical session instead of being restarted
+      # after it is gone (that crash-looped when switching to another user)
+      partOf = [ "graphical-session.target" ];
+      after = [ "graphical-session.target" ];
       wantedBy = [ "plasma-workspace.target" ];
       serviceConfig = {
         ExecStart = [ "" "${krdp-launcher}/bin/krdp-launcher" ];

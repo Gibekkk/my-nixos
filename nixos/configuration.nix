@@ -19,5 +19,13 @@
 
   nix.settings.experimental-features = [ "nix-command" "flakes" ]; # Enabling flakes
 
+  # Weekly: delete system generations older than 14 days and collect garbage
+  # (the boot menu keeps the last 10 anyway, see bootloader.nix)
+  nix.gc = {
+    automatic = true;
+    dates = "weekly";
+    options = "--delete-older-than 14d";
+  };
+
   system.stateVersion = "26.05"; # Don't change it bro
 }

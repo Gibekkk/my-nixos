@@ -149,7 +149,6 @@ in
     gst_all_1.gst-libav
   ];
 
-  hardware.graphics.extraPackages = [ pkgs.rocmPackages.clr.icd ];
 
   fonts.packages = with pkgs; [
     poppins

@@ -10,4 +10,6 @@
     "radeon.cik_support=0"
   ];
   boot.loader.systemd-boot.graceful = true;
+  # Keep the last 10 generations in the boot menu so /boot (1 GB) never fills
+  boot.loader.systemd-boot.configurationLimit = 10;
 }
