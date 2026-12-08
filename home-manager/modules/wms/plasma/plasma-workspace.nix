@@ -1,3 +1,4 @@
+{ config, ... }:
 {
   programs.plasma = {
     startup.startupScript."desktop-one" = {
@@ -265,7 +266,9 @@
       plasmashell."switch to next activity" = [ ];
       plasmashell."switch to previous activity" = [ ];
       plasmashell."toggle do not disturb" = [ ];
-      "services/firefox.desktop"._launch = "Alt+F1";
+      # Main browser (custom.browser in default-apps.nix; the guest profile
+      # does not define it and keeps Firefox)
+      "services/${(config.custom.browser or { desktopFile = "firefox.desktop"; }).desktopFile}"._launch = "Alt+F1";
        "services/codium.desktop"._launch = "Alt+V";
       "services/zapfast.desktop"._launch = "Alt+C";
       "services/kcalc.desktop"._launch = "Alt+4";

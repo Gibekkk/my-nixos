@@ -1,14 +1,37 @@
 { lib, pkgs, config, ... }:
 let
   assign = app: types: lib.genAttrs types (_: app);
+  browser = config.custom.browser;
 
   # Default handler for http/https links clicked in other apps (Vesktop,
-  # ZapFast, Telegram, ...). Spotify links go to the desktop app through
-  # spotify-open (modules/spicetify.nix) so jam links join directly; anything
-  # else, or a Spotify link spotify-open cannot handle, opens in Firefox.
-  # Links clicked inside Firefox itself stay in Firefox.
-  firefox = "${config.programs.firefox.finalPackage}/bin/firefox";
+  # ZapFast, Telegram, Wine/Bottles, ...). Spotify links go to the desktop app
+  # through spotify-open (modules/spicetify.nix) so jam links join directly;
+  # anything else, or a Spotify link spotify-open cannot handle, opens in the
+  # browser set by custom.browser. Links clicked inside the browser stay there.
+  #
+  # Apps that hand us a link pass no Wayland activation token, so KWin would
+  # only flash the browser in the taskbar. After opening the link, raise the
+  # browser's most recently used window through a one-shot KWin script,
+  # switching to its virtual desktop if it is on another one.
+  focusBrowser = pkgs.writeText "link-router-focus.js" ''
+    const re = new RegExp(${builtins.toJSON browser.windowClass}, "i");
+    const wins = workspace.stackingOrder.filter(
+      w => w.normalWindow && re.test(w.resourceClass));
+    if (wins.length) {
+      const w = wins[wins.length - 1];
+      // Switch to the browser's virtual desktop first; activating a window
+      // on another desktop does not reliably move there by itself.
+      if (!w.onAllDesktops && w.desktops.length
+          && !w.desktops.includes(workspace.currentDesktop))
+        workspace.currentDesktop = w.desktops[0];
+      if (w.minimized) w.minimized = false;
+      workspace.raiseWindow(w);
+      workspace.activeWindow = w;
+    }
+  '';
+  kwin = "${pkgs.glib}/bin/gdbus call --session --dest org.kde.KWin";
   linkRouter = pkgs.writeShellScript "link-router" ''
+    opened=0
     for url in "$@"; do
       case "$url" in
         https://spotify.link/* | https://spotify.app.link/* | http*://open.spotify.com/*)
@@ -17,8 +40,19 @@ let
           fi
           ;;
       esac
-      ${firefox} "$url" &
+      ${browser.command} "$url" &
+      opened=1
     done
+    if [ "$opened" = 1 ]; then
+      sleep 0.7
+      ${kwin} --object-path /Scripting --method org.kde.kwin.Scripting.unloadScript link-router-focus >/dev/null 2>&1
+      id=$(${kwin} --object-path /Scripting --method org.kde.kwin.Scripting.loadScript ${focusBrowser} link-router-focus 2>/dev/null | tr -dc 0-9)
+      if [ -n "$id" ]; then
+        ${kwin} --object-path /Scripting/Script$id --method org.kde.kwin.Script.run >/dev/null 2>&1
+        sleep 0.3
+        ${kwin} --object-path /Scripting --method org.kde.kwin.Scripting.unloadScript link-router-focus >/dev/null 2>&1
+      fi
+    fi
     wait
   '';
 
@@ -52,14 +86,44 @@ let
   ];
 in
 {
+  # Main browser. Set in home.nix; defaults to Firefox. To switch, e.g.:
+  #   custom.browser = {
+  #     command = "${pkgs.chromium}/bin/chromium";
+  #     desktopFile = "chromium-browser.desktop";
+  #     windowClass = "chromium";
+  #   };
+  options.custom.browser = {
+    command = lib.mkOption {
+      type = lib.types.str;
+      default = "${config.programs.firefox.finalPackage}/bin/firefox";
+      description = "Command that opens a URL in the main browser.";
+    };
+    desktopFile = lib.mkOption {
+      type = lib.types.str;
+      default = "firefox.desktop";
+      description = "Desktop entry of the main browser (default for HTML files, Alt+F1).";
+    };
+    windowClass = lib.mkOption {
+      type = lib.types.str;
+      default = "firefox";
+      description = "Regex matched (case-insensitive) against the browser's window class, used to raise it after opening a link.";
+    };
+    icon = lib.mkOption {
+      type = lib.types.str;
+      default = "firefox";
+      description = "Icon for the link-router entry.";
+    };
+  };
+
+  config = {
   # Replace the hand-made ~/.config/mimeapps.list (it lacked the GitHub
   # Desktop sign-in handler) instead of failing on the existing file.
   xdg.configFile."mimeapps.list".force = true;
 
   xdg.desktopEntries.link-router = {
-    name = "Firefox (link router)";
+    name = "Browser (link router)";
     exec = "${linkRouter} %U";
-    icon = "firefox";
+    icon = browser.icon;
     noDisplay = true;
     mimeType = linkTypes;
   };
@@ -70,7 +134,7 @@ in
       assign "mpv.desktop" (videoTypes ++ audioTypes)
       // assign "org.kde.gwenview.desktop" imageTypes
       // assign "org.kde.ark.desktop" archiveTypes
-      // assign "firefox.desktop" webTypes
+      // assign browser.desktopFile webTypes
       // assign "link-router.desktop" linkTypes
       // assign "org.kde.kate.desktop" textTypes
       // {
@@ -82,5 +146,6 @@ in
         "x-scheme-handler/x-github-desktop-dev-auth" = "github-desktop.desktop";
         "x-scheme-handler/x-github-client" = "github-desktop.desktop";
       };
+  };
   };
 }
