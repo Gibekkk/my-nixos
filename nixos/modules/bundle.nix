@@ -19,6 +19,7 @@
     ./virtmanager.nix
     ./trim.nix
     ./thermald.nix
+    ./kernel-lts.nix
     ./bluetooth.nix
     ./tailscale.nix
     ./neovim.nix
