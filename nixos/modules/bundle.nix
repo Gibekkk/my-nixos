@@ -30,6 +30,5 @@
     ./flatpak.nix
     ./steam.nix
     ./nix-ld.nix
-    ./calendar.nix
   ];
 }

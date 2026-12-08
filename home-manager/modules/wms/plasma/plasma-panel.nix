@@ -240,7 +240,16 @@ in
         # System tray with Plasma's default set of items
         "org.kde.plasma.systemtray"
 
-        "org.kde.plasma.digitalclock"
+        {
+          digitalClock = {
+            calendar.plugins = [
+              "pimevents"
+              "holidaysevents"
+              "astronomicalevents"
+            ];
+          };
+        }
+
         "org.kde.plasma.showdesktop"
       ];
     }
