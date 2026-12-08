@@ -70,8 +70,12 @@ in
     kdePackages.dolphin
     kdePackages.konsole
     kdePackages.kcalc
-    kdePackages.korganizer
-    kdePackages.akonadi
+    kdePackages.merkuro
+    kdePackages.kdepim-addons
+    kdePackages.akonadi-calendar
+    kdePackages.kaccounts-integration
+    kdePackages.kaccounts-providers
+    kdePackages.kdepim-runtime
 
     # Coding
     gnumake
