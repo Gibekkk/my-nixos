@@ -1,11 +1,16 @@
-"""Serializing proxy for Construct 2's preview server running under Wine.
+"""Proxy for Construct 2's preview server running under Wine.
 
-Construct 2's built-in HTTP server (127.0.0.1:50000) drops some requests
-when it gets three or more at once under Wine: those connections never get a
-reply, so a browser loading the preview (~6 parallel requests) stays blank.
-One request at a time always works. This proxy accepts the browser's
-parallel requests and forwards them to Construct 2 strictly one by one,
-retrying any request that still gets no answer.
+Construct 2's built-in HTTP server (127.0.0.1:50000) never notices when a
+client closes a connection: under Wine the socket stays in CLOSE-WAIT and
+keeps one of its few worker slots busy forever. Every connection a browser
+opens and later closes therefore leaks a slot, and after a few page loads the
+server stops answering: Preview and Debug stay blank on "loading" until
+Construct 2 is restarted.
+
+This proxy accepts any number of browser connections and sends all requests
+to Construct 2 one at a time over a single keep-alive connection, which it
+never closes while it works, so Construct 2 only ever uses one slot. If that
+connection breaks (e.g. Construct 2 was restarted) it reconnects.
 """
 import http.client
 import http.server
@@ -15,12 +20,41 @@ import threading
 UPSTREAM_HOST = "127.0.0.1"
 UPSTREAM_PORT = int(os.environ.get("C2_UPSTREAM_PORT", "50000"))
 LISTEN_PORT = int(os.environ.get("C2_PROXY_PORT", "50080"))
-TIMEOUT = float(os.environ.get("C2_TIMEOUT", "4"))
-ATTEMPTS = 3
+TIMEOUT = float(os.environ.get("C2_TIMEOUT", "5"))
+ATTEMPTS = 2
 HOP = {"connection", "keep-alive", "proxy-connection", "transfer-encoding",
        "te", "trailer", "upgrade", "host", "content-length"}
 
 lock = threading.Lock()
+upstream = None  # the single persistent connection to Construct 2
+
+
+def drop_upstream():
+    global upstream
+    if upstream is not None:
+        try:
+            upstream.close()
+        except OSError:
+            pass
+    upstream = None
+
+
+def fetch(method, path, body, headers):
+    """Send one request over the shared connection. Caller holds `lock`."""
+    global upstream
+    for _ in range(ATTEMPTS):
+        if upstream is None:
+            upstream = http.client.HTTPConnection(UPSTREAM_HOST, UPSTREAM_PORT, timeout=TIMEOUT)
+        try:
+            upstream.request(method, path, body=body, headers=headers)
+            resp = upstream.getresponse()
+            data = resp.read() if method != "HEAD" else b""
+            if resp.will_close:
+                drop_upstream()
+            return resp.status, resp.reason, resp.getheaders(), data
+        except (OSError, http.client.HTTPException):
+            drop_upstream()
+    return None
 
 
 class Handler(http.server.BaseHTTPRequestHandler):
@@ -33,30 +67,19 @@ class Handler(http.server.BaseHTTPRequestHandler):
         try:
             super().handle()
         except (BrokenPipeError, ConnectionResetError):
-            pass  # browser closed the tab or gave up; nothing to do
+            pass  # browser closed the tab or gave up
 
     def forward(self):
         length = int(self.headers.get("Content-Length") or 0)
         body = self.rfile.read(length) if length else None
         headers = {k: v for k, v in self.headers.items() if k.lower() not in HOP}
         headers["Host"] = f"localhost:{UPSTREAM_PORT}"
-        headers["Connection"] = "close"
-        result = None
+        headers["Connection"] = "keep-alive"
         with lock:
-            for _ in range(ATTEMPTS):
-                conn = http.client.HTTPConnection(UPSTREAM_HOST, UPSTREAM_PORT, timeout=TIMEOUT)
-                try:
-                    conn.request(self.command, self.path, body=body, headers=headers)
-                    resp = conn.getresponse()
-                    data = resp.read() if self.command != "HEAD" else b""
-                    result = (resp.status, resp.reason, resp.getheaders(), data)
-                    break
-                except (OSError, http.client.HTTPException):
-                    continue
-                finally:
-                    conn.close()
+            result = fetch(self.command, self.path, body, headers)
         if result is None:
-            msg = b"Construct 2 preview server did not respond (is a preview running?)\n"
+            msg = (b"Construct 2's preview server is not answering. Start a preview "
+                   b"in Construct 2; if it still fails, restart Construct 2.\n")
             self.send_response(502)
             self.send_header("Content-Type", "text/plain")
             self.send_header("Content-Length", str(len(msg)))

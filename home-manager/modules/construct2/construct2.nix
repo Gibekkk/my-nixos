@@ -5,13 +5,13 @@ let
 in
 {
   # Construct 2 (in the Bottles "Construct" bottle) previews by serving the
-  # game on localhost:50000 and opening it in the browser. Its built-in server
-  # has only a few worker slots and keeps one busy per open browser
-  # connection; browsers reuse connections and the preview polls every 0.5 s,
-  # so the slots fill up and further requests are never answered: Preview and
-  # Debug stay blank on "loading". This proxy takes the browser's connections
-  # and forwards requests to Construct 2 one at a time, each on a fresh
-  # connection that is closed right after, so its slots never fill.
+  # game on localhost:50000 and opening it in the browser. Under Wine its
+  # built-in server never notices a client closing a connection (the socket
+  # stays in CLOSE-WAIT), so every connection a browser opens and closes leaks
+  # one of its few worker slots; after a few page loads Preview and Debug stay
+  # blank on "loading". This proxy takes the browser's connections and sends
+  # all requests to Construct 2 one at a time over a single keep-alive
+  # connection, so Construct 2 only ever uses one slot.
   systemd.user.services.c2-preview-proxy = {
     Unit.Description = "Construct 2 preview proxy (localhost:${toString proxyPort} -> ${toString upstreamPort})";
     Service = {
