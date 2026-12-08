@@ -53,21 +53,25 @@ in
   environment.systemPackages = with pkgs; [
     # Desktop apps
     gnome-network-displays # Miracast; P2P/firewall setup in modules/nm.nix
-    kdePackages.kamoso
     opencode-desktop
-    kdePackages.kclock
 
     #alacritty
     mpv
+    pkgs-unstable.gparted-full
+    lxqt.pcmanfm-qt
+    github-desktop-fixed # see the let-block above (sign-in fix)
+    ventoy-full-gtk
+    impression
+
+    # KDE
+    kdePackages.kamoso
+    kdePackages.kclock
     kdePackages.kdenlive
     kdePackages.dolphin
     kdePackages.konsole
-    gparted
-    lxqt.pcmanfm-qt
-    github-desktop-fixed # see the let-block above (sign-in fix)
     kdePackages.kcalc
-    ventoy-full-gtk
-    impression
+    kdePackages.korganizer
+    kdePackages.akonadi
 
     # Coding
     gnumake
