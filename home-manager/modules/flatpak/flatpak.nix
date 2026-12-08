@@ -23,5 +23,10 @@ in {
       "com.heroicgameslauncher.hgl"
       artcraft
     ];
+
+    # Let Bottles read installers from ~/Downloads (map it as a drive in the
+    # bottle, e.g. D:). Without it, files outside the bottle get a mangled
+    # \\?\unix path in Wine and installers fail with "file not found".
+    overrides."com.usebottles.bottles".Context.filesystems = [ "xdg-download:ro" ];
   };
 }
