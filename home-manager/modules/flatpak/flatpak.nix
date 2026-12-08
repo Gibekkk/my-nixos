@@ -20,6 +20,7 @@ in {
       "org.vinegarhq.Sober"
       "com.github.tchx84.Flatseal"
       "com.usebottles.bottles"
+      "com.heroicgameslauncher.hgl"
       artcraft
     ];
   };
