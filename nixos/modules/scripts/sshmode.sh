@@ -1,6 +1,6 @@
 # sshmode: show or change how the SSH server is exposed.
 #
-#   off        SSH + RDP servers stopped
+#   off        SSH + RDP + FTP servers stopped
 #   tailscale  reachable only through the tailscale0 interface
 #   public     reachable from every network
 #
@@ -9,6 +9,10 @@
 # address in 'tailscale' and is stopped in 'off'. Its runtime state lives in
 # /run/rdpmode, so every reboot returns to the default configured in Nix
 # (services.sshmode.default).
+#
+# The FTP server (system unit "ftp.service", see modules/ftp.nix) follows it
+# too: tailscale0 address only in 'tailscale', every interface with FTPS
+# required in 'public', stopped in 'off'. Runtime state: /run/ftpmode.
 
 unit="sshd.socket"
 dropin_dir="/run/systemd/system/sshd.socket.d"
@@ -16,6 +20,7 @@ dropin="$dropin_dir/10-sshmode.conf"
 ts_if="tailscale0"
 rdp_user="gibekkk"
 rdp_unit="app-org.kde.krdpserver.service"
+ftp_unit="ftp.service"
 
 # Update the KRDP server to match $1 (off|tailscale|public). Runs as root;
 # talks to the user's systemd instance if a session is up. Silent on failure:
@@ -30,6 +35,20 @@ apply_rdp() {
     runuser -u "$rdp_user" -- env XDG_RUNTIME_DIR="$xdg" systemctl --user stop "$rdp_unit" </dev/null >/dev/null 2>&1 || true
   else
     runuser -u "$rdp_user" -- env XDG_RUNTIME_DIR="$xdg" systemctl --user restart "$rdp_unit" </dev/null >/dev/null 2>&1 || true
+  fi
+}
+
+# Update the FTP server to match $1. Runs as root. Silent on failure, like
+# apply_rdp. Does nothing if the FTP module is disabled (no unit).
+apply_ftp() {
+  local mode="$1"
+  printf '%s\n' "$mode" > /run/ftpmode 2>/dev/null || true
+  systemctl cat "$ftp_unit" >/dev/null 2>&1 || return 0
+  if [ "$mode" = "off" ]; then
+    systemctl stop "$ftp_unit" >/dev/null 2>&1 || true
+  else
+    systemctl reset-failed "$ftp_unit" >/dev/null 2>&1 || true
+    systemctl restart "$ftp_unit" >/dev/null 2>&1 || true
   fi
 }
 
@@ -91,9 +110,10 @@ show_status() {
 
   echo "SSH mode        : $mode"
   echo "RDP (KRDP) mode : $( { cat /run/rdpmode 2>/dev/null || true; } | head -n1 ), default at boot: $default"
+  echo "FTP mode        : $( { cat /run/ftpmode 2>/dev/null || true; } | head -n1 ) ($(systemctl is-active "$ftp_unit" 2>/dev/null || true))"
   echo "Remote sessions : $count"
   echo "Listening on    :"
-  if ! ss -H -tln 'sport = :22' | awk '{print "  " $4}' | grep .; then
+  if ! ss -H -tln '( sport = :22 or sport = :21 )' | awk '{print "  " $4}' | grep .; then
     echo "  (nothing)"
   fi
   echo "Tailscale ($ts_if):"
@@ -122,14 +142,16 @@ set_mode() {
       systemctl daemon-reload
       drop_sessions
       apply_rdp off
+      apply_ftp off
       ;;
     tailscale)
       if ! ip link show "$ts_if" >/dev/null 2>&1; then
         # fail closed: never leave SSH (or RDP) reachable when we could not restrict it
         systemctl stop "$unit" || true
         apply_rdp off
+        apply_ftp off
         echo "sshmode: interface $ts_if not found (is tailscaled running?)." >&2
-        echo "sshmode: SSH and RDP have been switched OFF instead." >&2
+        echo "sshmode: SSH, RDP and FTP have been switched OFF instead." >&2
         exit 1
       fi
       mkdir -p "$dropin_dir"
@@ -137,6 +159,7 @@ set_mode() {
       systemctl daemon-reload
       systemctl restart "$unit"
       apply_rdp tailscale
+      apply_ftp tailscale
       ;;
     public)
       mkdir -p "$dropin_dir"
@@ -144,6 +167,7 @@ set_mode() {
       systemctl daemon-reload
       systemctl restart "$unit"
       apply_rdp public
+      apply_ftp public
       ;;
     *)
       echo "sshmode: unknown mode '$mode'" >&2

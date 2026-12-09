@@ -27,6 +27,7 @@
     ./plasma.nix
     ./scripts.nix
     ./rdp.nix
+    ./ftp.nix # FTP server, exposure follows sshmode
     ./graphics.nix
     ./flatpak.nix
     ./steam.nix
