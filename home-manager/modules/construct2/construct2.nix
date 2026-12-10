@@ -1,5 +1,7 @@
-{ pkgs, ... }:
+{ config, pkgs, ... }:
 let
+  home = config.home.homeDirectory;
+  projects = "${home}/Documents/Projects/Construct";
   upstreamPort = 50000; # Construct 2's own preview server (fixed)
   proxyPort = 50080;
 in
@@ -31,4 +33,27 @@ in
     { from = "http://localhost:${toString upstreamPort}/"; to = "http://localhost:${toString proxyPort}/"; }
     { from = "http://127.0.0.1:${toString upstreamPort}/"; to = "http://localhost:${toString proxyPort}/"; }
   ];
+
+  # The "Construct" bottle (Bottles flatpak), applied by ../bottles/bottles.nix.
+  # - Wine 11 (soda-11): Wine 9 breaks the event editor's suggestion list
+  #   (unimplemented listview group messages). Wine 11 used to crash on
+  #   newer kernels; the 6.12 LTS kernel (nixos/modules/kernel-lts.nix) fixes that.
+  # - DXVK/VKD3D off: the Broadwell iGPU has no Vulkan 1.3; Construct 2 is GDI.
+  # - gdiplus: Construct 2's UI (BCGControlBar, Office 2007 look) draws its
+  #   caption/close buttons from PNGs through GDI+; with Wine's builtin GDI+
+  #   they come out invisible.
+  # - D: = ~/Downloads (installers), Z: = the projects folder.
+  # Not declarative: the Construct 2 install itself and the Temurin JRE 8.
+  custom.bottles.filesystems = [ projects ];
+  custom.bottles.bottles.Construct = {
+    runner = "soda-11.0-10";
+    windows = "win10";
+    dxvk = false;
+    vkd3d = false;
+    dependencies = [ "arial32" "times32" "courie32" "mono" "gecko" "gdiplus" ];
+    drives = {
+      d = "${home}/Downloads";
+      z = projects;
+    };
+  };
 }
