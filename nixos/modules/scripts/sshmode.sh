@@ -99,6 +99,26 @@ drop_sessions() {
   done
 }
 
+# Mode written by the last `sshmode` switch, or the boot default if none yet.
+runtime_mode() {
+  local m=""
+  [ -r "$1" ] && m=$(head -n1 "$1" 2>/dev/null || true)
+  printf '%s\n' "${m:-$2}"
+}
+
+# active/inactive of the KRDP user unit (needs the user's session to be up).
+rdp_state() {
+  local uid
+  uid=$(id -u "$rdp_user" 2>/dev/null) || { echo unknown; return; }
+  if [ "$(id -u)" -eq "$uid" ]; then
+    systemctl --user is-active "$rdp_unit" 2>/dev/null || true
+  elif [ "$(id -u)" -eq 0 ] && [ -d "/run/user/$uid" ]; then
+    runuser -u "$rdp_user" -- env XDG_RUNTIME_DIR="/run/user/$uid" systemctl --user is-active "$rdp_unit" 2>/dev/null || true
+  else
+    echo unknown
+  fi
+}
+
 show_status() {
   local mode default count
   mode=$(current_mode)
@@ -109,11 +129,11 @@ show_status() {
   count=$(remote_sessions | wc -l)
 
   echo "SSH mode        : $mode"
-  echo "RDP (KRDP) mode : $( { cat /run/rdpmode 2>/dev/null || true; } | head -n1 ), default at boot: $default"
-  echo "FTP mode        : $( { cat /run/ftpmode 2>/dev/null || true; } | head -n1 ) ($(systemctl is-active "$ftp_unit" 2>/dev/null || true))"
+  echo "RDP (KRDP) mode : $(runtime_mode /run/rdpmode "$default") ($(rdp_state)), default at boot: $default"
+  echo "FTP mode        : $(runtime_mode /run/ftpmode "$default") ($(systemctl is-active "$ftp_unit" 2>/dev/null || true))"
   echo "Remote sessions : $count"
   echo "Listening on    :"
-  if ! ss -H -tln '( sport = :22 or sport = :21 )' | awk '{print "  " $4}' | grep .; then
+  if ! ss -H -tln '( sport = :22 or sport = :21 or sport = :3389 )' | awk '{print "  " $4}' | grep .; then
     echo "  (nothing)"
   fi
   echo "Tailscale ($ts_if):"

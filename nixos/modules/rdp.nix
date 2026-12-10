@@ -115,9 +115,13 @@ in
         StartLimitBurst = 5;
       };
       # Stop together with the graphical session instead of being restarted
-      # after it is gone (that crash-looped when switching to another user)
+      # after it is gone (that crash-looped when switching to another user).
+      # No After=graphical-session.target: plasma-workspace.target (which
+      # wants this unit) is ordered before graphical-session.target, so that
+      # made an ordering cycle and systemd dropped the start job at every
+      # login. The packaged unit's After=plasma-core.target already waits
+      # for KWin.
       partOf = [ "graphical-session.target" ];
-      after = [ "graphical-session.target" ];
       wantedBy = [ "plasma-workspace.target" ];
       serviceConfig = {
         ExecStart = [ "" "${krdp-launcher}/bin/krdp-launcher" ];
