@@ -38,6 +38,12 @@
       url = "github:nix-community/disko";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # native Linux editor for Construct 2 projects (home-manager/modules/construct2)
+    linstruct = {
+      url = "github:Gibekkk/linstruct";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 };
 
   outputs = { self, nixpkgs, nixpkgs-unstable, home-manager, nix-flatpak, disko, nur, ... }@inputs:

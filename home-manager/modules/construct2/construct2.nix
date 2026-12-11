@@ -1,4 +1,4 @@
-{ config, pkgs, ... }:
+{ config, pkgs, inputs, ... }:
 let
   home = config.home.homeDirectory;
   projects = "${home}/Documents/Projects/Construct";
@@ -56,4 +56,9 @@ in
       z = projects;
     };
   };
+
+  # Linstruct (github:Gibekkk/linstruct): native Linux editor for the same
+  # .capx/.caproj projects, with a "Linstruct" menu entry. Preview and export
+  # still need Construct 2 in the bottle above.
+  home.packages = [ inputs.linstruct.packages.${pkgs.stdenv.hostPlatform.system}.default ];
 }

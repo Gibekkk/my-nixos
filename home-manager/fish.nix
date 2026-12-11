@@ -17,6 +17,7 @@ in {
       diseth = "nmcli connection modify 'Wired connection 1' ipv4.never-default yes ipv6.never-default yes";
       eneth = "nmcli connection modify 'Wired connection 1' ipv4.never-default no ipv6.never-default no";
       reseth = "nmcli connection up 'Wired connection 1'";
+      cls = "clear && fish_greeting";
     };
     functions.fish_greeting = ''
       echo "Welcome back, $USER" | lolcat

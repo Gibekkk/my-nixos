@@ -62,6 +62,26 @@
         "type": "github"
       }
     },
+    "linstruct": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796966662,
+        "narHash": "sha256-BK04VH72vjIv+Rf6uayahyTy6dZ9fEu1LKTvNcN0PIc=",
+        "owner": "Gibekkk",
+        "repo": "linstruct",
+        "rev": "6d06a0553f9715a7f1f6f9b6a39bf3750eeaebcd",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Gibekkk",
+        "repo": "linstruct",
+        "type": "github"
+      }
+    },
     "nix-flatpak": {
       "locked": {
         "lastModified": 1791644268,
@@ -186,6 +206,7 @@
       "inputs": {
         "disko": "disko",
         "home-manager": "home-manager",
+        "linstruct": "linstruct",
         "nix-flatpak": "nix-flatpak",
         "nixpkgs": "nixpkgs",
         "nixpkgs-unstable": "nixpkgs-unstable",
