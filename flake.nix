@@ -39,7 +39,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # native Linux editor for Construct 2 projects (home-manager/modules/construct2)
+    # native Linux editor for Construct 2 projects (home-manager/modules/linstruct.nix)
     linstruct = {
       url = "github:Gibekkk/linstruct";
       inputs.nixpkgs.follows = "nixpkgs";

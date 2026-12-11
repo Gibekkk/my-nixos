@@ -5,8 +5,6 @@
     bundle = "file://${../../../packages/artcraft-launcher-0.13.0-linux-x86_64.flatpak}";
   };
 in {
-  imports = [ ../bottles/bottles.nix ];
-
   services.flatpak = {
     enable = true;
 
@@ -26,6 +24,5 @@ in {
       artcraft
     ];
 
-    # Bottles' sandbox permissions live in ../bottles/bottles.nix.
   };
 }

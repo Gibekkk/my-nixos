@@ -30,15 +30,9 @@ let
     }
   '';
   kwin = "${pkgs.glib}/bin/gdbus call --session --dest org.kde.KWin";
-  rewrites = lib.concatMapStrings (r: ''
-      case "$url" in
-        ${lib.escapeShellArg r.from}*) url=${lib.escapeShellArg r.to}"''${url#${lib.escapeShellArg r.from}}" ;;
-      esac
-  '') config.custom.linkRouter.rewrites;
   linkRouter = pkgs.writeShellScript "link-router" ''
     opened=0
     for url in "$@"; do
-      ${rewrites}
       case "$url" in
         https://spotify.link/* | https://spotify.app.link/* | http*://open.spotify.com/*)
           if command -v spotify-open >/dev/null && spotify-open "$url"; then
@@ -98,19 +92,6 @@ in
   #     desktopFile = "chromium-browser.desktop";
   #     windowClass = "chromium";
   #   };
-  # URL prefixes the link router rewrites before opening (e.g. Construct 2
-  # preview links to its proxy, modules/construct2/construct2.nix).
-  options.custom.linkRouter.rewrites = lib.mkOption {
-    type = lib.types.listOf (lib.types.submodule {
-      options = {
-        from = lib.mkOption { type = lib.types.str; };
-        to = lib.mkOption { type = lib.types.str; };
-      };
-    });
-    default = [ ];
-    description = "Prefix rewrites applied to links before they are opened.";
-  };
-
   options.custom.browser = {
     command = lib.mkOption {
       type = lib.types.str;

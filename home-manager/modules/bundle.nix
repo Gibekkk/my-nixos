@@ -2,7 +2,7 @@
   imports = [
     ./autostart.nix
     ./default-apps.nix
-    ./construct2/construct2.nix
+    ./linstruct.nix
     ./cursor.nix
     ./git.nix
     ./htop.nix
