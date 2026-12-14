@@ -69,11 +69,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796977904,
-        "narHash": "sha256-fODHecHqDbTs+ioz7A53/X7xDqLLbdLhMBToSAjnLi0=",
+        "lastModified": 1796994312,
+        "narHash": "sha256-H0gxmTAw0QMb1lRYW+Z3TGDrF8uxTpz0V/3NJXs2ZuE=",
         "owner": "Gibekkk",
         "repo": "linstruct",
-        "rev": "5b8d62f875ff18e9f3e4fc51d14a0c6ed30fbf53",
+        "rev": "f2c49926ead1c5798c91bd9b39c02c3dfc0d2206",
         "type": "github"
       },
       "original": {
