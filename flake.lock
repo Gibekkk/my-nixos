@@ -97,6 +97,26 @@
         "type": "github"
       }
     },
+    "nixpaper": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797589134,
+        "narHash": "sha256-Ph+xh6mD5FREaDsNFwq/oOKLkEBRzVpieF5J2rqJsQw=",
+        "owner": "Gibekkk",
+        "repo": "nixpaper",
+        "rev": "24ea63a0731113d6757354fd65fb9cc3e01a3a87",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Gibekkk",
+        "repo": "nixpaper",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1796098639,
@@ -208,6 +228,7 @@
         "home-manager": "home-manager",
         "linstruct": "linstruct",
         "nix-flatpak": "nix-flatpak",
+        "nixpaper": "nixpaper",
         "nixpkgs": "nixpkgs",
         "nixpkgs-unstable": "nixpkgs-unstable",
         "nur": "nur",

@@ -270,6 +270,7 @@
       # does not define it and keeps Firefox)
       "services/${(config.custom.browser or { desktopFile = "firefox.desktop"; }).desktopFile}"._launch = "Alt+F1";
        "services/codium.desktop"._launch = "Alt+V";
+      "services/nixpaper.desktop"._launch = "Meta+C";   # wallpaper picker (wms/nixpaper.nix)
       "services/zapfast.desktop"._launch = "Alt+C";
       "services/kcalc.desktop"._launch = "Alt+4";
       "services/org.kde.konsole.desktop".NewTab = [ ];

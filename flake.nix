@@ -44,6 +44,13 @@
       url = "github:Gibekkk/linstruct";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # live wallpaper picker: wallpaper, clock preset, lock + login screen
+    # (home-manager/modules/wms/nixpaper.nix, nixos/modules/login-screen.nix)
+    nixpaper = {
+      url = "github:Gibekkk/nixpaper";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 };
 
   outputs = { self, nixpkgs, nixpkgs-unstable, home-manager, nix-flatpak, disko, nur, ... }@inputs:

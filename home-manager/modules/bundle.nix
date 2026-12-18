@@ -11,7 +11,7 @@
     ./wms/plasma/plasma.nix
     ./wms/plasma/plasma-workspace.nix
     ./wms/plasma/plasma-panel.nix
-    ./wms/desktop.nix   # wallpaper, lock screen, clock, templates + switcher (options in home.nix)
+    ./wms/nixpaper.nix  # wallpapers, desktop clock, lock + login screen (Nixpaper, Super+C)
     ./vesktop.nix
     ./firefox.nix
     ./spicetify.nix

@@ -1,0 +1,10 @@
+{
+  "id": "furina-night-sea",
+  "name": "Furina · Night Sea",
+  "description": "Furina by the sea at night, city lights on the water.",
+  "video": "live.mp4",
+  "still": "first-frame.png",
+  "clock": {
+    "ring": { "x": 1010, "y": 450, "radius": 600, "arcs": [[179, 203], [298, 322]] }
+  }
+}

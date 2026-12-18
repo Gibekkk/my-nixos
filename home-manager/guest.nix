@@ -1,7 +1,7 @@
 { ... }:
 let
-  # Still of the furina-night-sea desktop template (fixed for the guest)
-  wallpaper = "${./modules/wms/templates/furina-night-sea/first-frame.png}";
+  # Still of the furina-night-sea wallpaper (fixed for the guest)
+  wallpaper = "${./modules/wms/wallpapers/furina-night-sea/first-frame.png}";
 in
 {
   # Guest profile: gibekkk's shell and KDE setup, without apps or credentials.

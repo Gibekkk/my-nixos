@@ -1,0 +1,13 @@
+{
+  "id": "furina-under-dark-skies",
+  "name": "Furina · Under Dark Skies",
+  "description": "Furina in tall grass under storm clouds, a grass stem in her mouth.",
+  "video": "live.mp4",
+  "still": "first-frame.png",
+  "clock": {
+    "top": 72,
+    "ink": "#e4ecf7",
+    "accent": "#9fc3ef",
+    "ring": { "x": 950, "y": 330, "radius": 520, "arcs": [[176, 200], [300, 324]] }
+  }
+}
