@@ -11,6 +11,9 @@ Item {
     id: scene
 
     property bool showRing: true
+    // per-template layout (JSON from the desktop template, see wms/templates); missing keys keep
+    // the original night-sea values below
+    property var layout: ({})
     property real originX: 0
     property real originY: 0
     property real sceneScale: 1
@@ -29,16 +32,20 @@ Item {
 
     clip: true
 
-    // ---- settings (clock.lua)
-    readonly property color white: Qt.rgba(0.90, 0.95, 1.00, 1)
-    readonly property color blue:  Qt.rgba(0.60, 0.80, 0.98, 1)
+    // ---- settings (clock.lua), overridable per template
+    function pick(key, fallback) { return (layout && layout[key] !== undefined && layout[key] !== null) ? layout[key] : fallback }
+    readonly property color white: pick("ink", Qt.rgba(0.90, 0.95, 1.00, 1))
+    readonly property color blue:  pick("accent", Qt.rgba(0.60, 0.80, 0.98, 1))
     readonly property color warm:  Qt.rgba(1.00, 0.74, 0.50, 1)
     readonly property color hot:   Qt.rgba(1.00, 0.50, 0.55, 1)
-    readonly property real topLine: 64      // shared top line (cap tops)
-    readonly property real bottomLine: 470  // shared bottom line (year / AM-PM baselines)
-    readonly property real leftX: 84
-    readonly property real rightEdge: 1840
+    readonly property real topLine: pick("top", 64)          // shared top line (cap tops)
+    readonly property real bottomLine: pick("bottom", 470)   // shared bottom line (year / AM-PM baselines)
+    readonly property real leftX: pick("left", 84)
+    readonly property real rightEdge: pick("right", 1840)
     readonly property real ruleLen: 120
+    // ring around the girl: null in the layout = no ring
+    readonly property var ring: (layout && layout.ring !== undefined)
+        ? layout.ring : ({ x: 1010, y: 450, radius: 600, arcs: [[179, 203], [298, 322]] })
 
     // ---- time
     readonly property var en: Qt.locale("en_US")
@@ -159,7 +166,7 @@ Item {
 
         Loader { anchors.fill: parent; active: scene.showsDate;  sourceComponent: dateBlock }
         Loader { anchors.fill: parent; active: scene.showsClock; sourceComponent: clockBlock }
-        Loader { anchors.fill: parent; active: scene.showRing;   sourceComponent: ringBlock }
+        Loader { anchors.fill: parent; active: scene.showRing && scene.ring !== null; sourceComponent: ringBlock }
     }
 
     // This instance's area in design space, and which blocks fall inside it
@@ -167,8 +174,8 @@ Item {
     function overlaps(x1, y1, x2, y2) {
         return view.x < x2 && view.x + view.width > x1 && view.y < y2 && view.y + view.height > y1
     }
-    readonly property bool showsDate:  overlaps(64, 40, 440, 730)     // weekday ... stats grid
-    readonly property bool showsClock: overlaps(1520, 40, 1870, 500)  // hour, minutes, AM/PM + rule
+    readonly property bool showsDate:  overlaps(leftX - 20, topLine - 24, leftX + 356, bottomLine + 260)  // weekday ... stats grid
+    readonly property bool showsClock: overlaps(rightEdge - 320, topLine - 24, rightEdge + 30, bottomLine + 30)  // hour, minutes, AM/PM + rule
 
     // Metrics shared by the date and clock blocks
     TextMetrics { id: zero17; font.family: "Poppins"; font.weight: Font.Light; font.pixelSize: 17; text: "0" }
@@ -238,20 +245,23 @@ Item {
                 ruleColor: scene.blue
             }
 
-            // stats grid: 2 columns x 3 rows
+            // stats grid: 2 columns x 3 rows (or 3 x 2 with "statsColumns": 3)
             Item {
+                id: grid
                 visible: scene.showStats
-                readonly property real x1: scene.leftX
-                readonly property real x2: scene.leftX + 170
-                readonly property real y0: scene.bottomLine + 70
-                readonly property real dy: 64
-                Stat { x: parent.x1; baseY: parent.y0;                label: "CPU";  value: scene.cpuText;  labelColor: scene.withAlpha(scene.blue, 0.70); valueColor: scene.withAlpha(scene.white, 0.94) }
-                Stat { x: parent.x2; baseY: parent.y0;                label: "TEMP"; value: scene.tempText; labelColor: scene.withAlpha(scene.blue, 0.70)
+                readonly property int cols: scene.pick("statsColumns", 2)
+                readonly property real colStep: scene.pick("statsColumnStep", 170)
+                readonly property real y0: scene.bottomLine + scene.pick("statsGap", 70)
+                readonly property real dy: scene.pick("statsRow", 64)
+                function sx(i) { return scene.leftX + (i % cols) * colStep }
+                function sy(i) { return y0 + Math.floor(i / cols) * dy }
+                Stat { x: grid.sx(0); baseY: grid.sy(0); label: "CPU";  value: scene.cpuText;  labelColor: scene.withAlpha(scene.blue, 0.70); valueColor: scene.withAlpha(scene.white, 0.94) }
+                Stat { x: grid.sx(1); baseY: grid.sy(1); label: "TEMP"; value: scene.tempText; labelColor: scene.withAlpha(scene.blue, 0.70)
                        valueColor: scene.withAlpha(scene.tempLevel === 2 ? scene.hot : scene.tempLevel === 1 ? scene.warm : scene.white, 0.94) }
-                Stat { x: parent.x1; baseY: parent.y0 + parent.dy;     label: "RAM";  value: scene.ramText;  labelColor: scene.withAlpha(scene.blue, 0.70); valueColor: scene.withAlpha(scene.white, 0.94) }
-                Stat { x: parent.x2; baseY: parent.y0 + parent.dy;     label: "SWAP"; value: scene.swapText; labelColor: scene.withAlpha(scene.blue, 0.70); valueColor: scene.withAlpha(scene.white, 0.94) }
-                Stat { x: parent.x1; baseY: parent.y0 + 2 * parent.dy; label: scene.gpuLabel; value: scene.gpuText; labelColor: scene.withAlpha(scene.blue, 0.70); valueColor: scene.withAlpha(scene.white, 0.94) }
-                Stat { x: parent.x2; baseY: parent.y0 + 2 * parent.dy; label: "BAT";  value: scene.batText;  labelColor: scene.withAlpha(scene.blue, 0.70); valueColor: scene.withAlpha(scene.white, 0.94) }
+                Stat { x: grid.sx(2); baseY: grid.sy(2); label: "RAM";  value: scene.ramText;  labelColor: scene.withAlpha(scene.blue, 0.70); valueColor: scene.withAlpha(scene.white, 0.94) }
+                Stat { x: grid.sx(3); baseY: grid.sy(3); label: "SWAP"; value: scene.swapText; labelColor: scene.withAlpha(scene.blue, 0.70); valueColor: scene.withAlpha(scene.white, 0.94) }
+                Stat { x: grid.sx(4); baseY: grid.sy(4); label: scene.gpuLabel; value: scene.gpuText; labelColor: scene.withAlpha(scene.blue, 0.70); valueColor: scene.withAlpha(scene.white, 0.94) }
+                Stat { x: grid.sx(5); baseY: grid.sy(5); label: "BAT";  value: scene.batText;  labelColor: scene.withAlpha(scene.blue, 0.70); valueColor: scene.withAlpha(scene.white, 0.94) }
             }
         }
     }
@@ -309,12 +319,14 @@ Item {
             height: scene.height / scene.sceneScale
             onWidthChanged: requestPaint()
             onHeightChanged: requestPaint()
+            Connections { target: scene; function onRingChanged() { requestPaint() } }
             onPaint: {
                 const ctx = getContext("2d")
                 ctx.reset()
                 ctx.translate(-x, -y)
-                const cx = 1010, cy = 450, r = 600, soft = 14, baseAlpha = 0.40
-                const arcs = [[179, 203], [298, 322]]   // both 24 deg long
+                const cx = scene.ring.x, cy = scene.ring.y, r = scene.ring.radius, soft = 14, baseAlpha = 0.40
+                const arcs = scene.ring.arcs            // [from, to] in degrees, 0 = right, clockwise
+                const ink = scene.white
                 const mod = (v, m) => ((v % m) + m) % m             // floored modulo, like Lua's %
                 const circDist = (a, b) => Math.abs(mod(a - b + 180, 360) - 180)
                 ctx.lineWidth = 1.5
@@ -330,7 +342,7 @@ Item {
                     }
                     const a = baseAlpha * best
                     if (a > 0.004) {
-                        ctx.strokeStyle = Qt.rgba(0.90, 0.95, 1.00, a)
+                        ctx.strokeStyle = Qt.rgba(ink.r, ink.g, ink.b, a)
                         ctx.beginPath()
                         ctx.arc(cx, cy, r, deg * Math.PI / 180, (deg + 1.2) * Math.PI / 180, false)
                         ctx.stroke()

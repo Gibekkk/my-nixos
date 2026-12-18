@@ -1,0 +1,14 @@
+{
+  "KPlugin": {
+    "Id": "org.gibekkk.desktoptemplate",
+    "Name": "Desktop Templates",
+    "Description": "Switch wallpaper, lock screen, login screen and desktop clock between the templates in your Nix config",
+    "Icon": "preferences-desktop-wallpaper",
+    "Authors": [ { "Name": "Gibekkk" } ],
+    "Category": "Windows and Tasks",
+    "License": "MIT",
+    "Version": "1.0"
+  },
+  "KPackageStructure": "Plasma/Applet",
+  "X-Plasma-API-Minimum-Version": "6.0"
+}

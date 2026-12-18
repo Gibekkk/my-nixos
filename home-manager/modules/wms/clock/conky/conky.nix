@@ -68,9 +68,12 @@ let
     '';
   };
 in
-# Only active when custom.desktopClock = "conky" (option defined in
-# modules/rainmeter/rainmeter.nix; set in home.nix).
-lib.mkIf (config.custom.desktopClock == "conky") {
+# Installed when conky can be chosen: custom.desktop.clock = "conky", or null with
+# custom.desktop.conky.enable (then the switcher popup offers it). It doesn't start by itself:
+# desktop-template (wms/switcher) starts and stops it with the chosen clock, and writes the
+# template's layout for clock.lua.
+lib.mkIf (config.custom.desktop.clock == "conky"
+          || (config.custom.desktop.clock == null && config.custom.desktop.conky.enable)) {
   services.conky = {
     enable = true;
     package = conkyClickThrough;
@@ -93,20 +96,22 @@ lib.mkIf (config.custom.desktopClock == "conky") {
       Restart = lib.mkForce "always";
       RestartSec = lib.mkForce 3;
     };
-    Install.WantedBy = [ "graphical-session.target" ];
+    # started by desktop-template when the conky clock is chosen, not at login
+    Install.WantedBy = lib.mkForce [ ];
   };
 
   systemd.user.services.conky-editmode = {
     Unit = {
       Description = "Hide conky while Plasma Edit Mode is on";
-      After = [ "graphical-session.target" ];
-      PartOf = [ "graphical-session.target" ];
+      # runs exactly while conky runs
+      After = [ "conky.service" ];
+      BindsTo = [ "conky.service" ];
     };
     Service = {
       ExecStart = "${conkyEditMode}/bin/conky-editmode";
       Restart = "always";
       RestartSec = 5;
     };
-    Install.WantedBy = [ "graphical-session.target" ];
+    Install.WantedBy = [ "conky.service" ];
   };
 }

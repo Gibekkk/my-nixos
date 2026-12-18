@@ -44,6 +44,9 @@ let
   # click opens sshmode-gui. Both come from nixos/modules/sshmode.nix.
   sshmodeId = "org.gibekkk.sshmode";
 
+  # Desktop Templates popup (installed by wms/switcher/switcher.nix)
+  desktopTemplateId = "org.gibekkk.desktoptemplate";
+
   # KVitals profile, copied from the live config (appletsrc) after tuning
   kvitalsProfileId = "c2538c5a-bbbd-4342-9804-10346294af62";
   kvitalsData = {
@@ -233,6 +236,9 @@ in
         }
 
         "org.kde.plasma.marginsseparator"
+
+        # wallpaper / clock template switcher (popup)
+        desktopTemplateId
 
         # SSH server mode (click to change)
         sshmodeId

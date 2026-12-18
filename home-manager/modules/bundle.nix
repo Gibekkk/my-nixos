@@ -11,12 +11,10 @@
     ./wms/plasma/plasma.nix
     ./wms/plasma/plasma-workspace.nix
     ./wms/plasma/plasma-panel.nix
-    ./wms/plasma/plasma-wallpaper.nix
+    ./wms/desktop.nix   # wallpaper, lock screen, clock, templates + switcher (options in home.nix)
     ./vesktop.nix
     ./firefox.nix
     ./spicetify.nix
-    ./conky/conky.nix
-    ./rainmeter/rainmeter.nix   # desktop clock widget; pick conky/rainmeter in home.nix
     ./dolphin.nix
     ./node.nix
     #./qt.nix

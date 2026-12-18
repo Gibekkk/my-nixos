@@ -1,7 +1,7 @@
 { ... }:
 let
-  # Same still as gibekkk's static wallpaper, login and lock screen
-  wallpaper = "${../backgrounds/furina-night-sea-genshin-impact-moewalls-com.first-frame.png}";
+  # Still of the furina-night-sea desktop template (fixed for the guest)
+  wallpaper = "${./modules/wms/templates/furina-night-sea/first-frame.png}";
 in
 {
   # Guest profile: gibekkk's shell and KDE setup, without apps or credentials.
@@ -15,6 +15,7 @@ in
   imports = [
     ./fish.nix
     ./modules/wms/plasma/plasma-workspace.nix
+    ./modules/wms/lockscreen/lockscreen.nix
   ];
 
   home = {

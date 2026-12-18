@@ -24,6 +24,7 @@
     ./neovim.nix
     ./xdg.nix
     ./plasma.nix
+    ./login-screen.nix # SDDM background, follows the desktop template
     ./scripts.nix
     ./rdp.nix
     ./ftp.nix # FTP server, exposure follows sshmode

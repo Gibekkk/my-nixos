@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Per-instance settings, written by rainmeter.nix (plasma-manager desktop widgets) -->
+<!-- Per-instance settings, written by desktop-template (wms/switcher) -->
 <kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
       xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0 http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
@@ -15,6 +15,11 @@
     </entry>
     <entry name="originY" type="Double">
       <default>0</default>
+    </entry>
+    <!-- the desktop template's clock layout as JSON (wms/templates/*/template.nix, clock);
+         empty: the original night-sea layout -->
+    <entry name="layout" type="String">
+      <default></default>
     </entry>
     <!-- screen width / 1920 -->
     <entry name="scale" type="Double">

@@ -294,7 +294,6 @@
     };
 
     configFile = {
-      kscreenlockerrc.Daemon.LockGrace = 0;
       ksmserverrc.General.confirmLogout = false;
       ksmserverrc.General.loginMode = "emptySession";
       kiorc.Confirmations.ConfirmDelete = true;

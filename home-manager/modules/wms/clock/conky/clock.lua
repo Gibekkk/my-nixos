@@ -45,6 +45,36 @@ local RING = {
   arcs = { { from = 179, to = 203 }, { from = 298, to = 322 } },
 }
 
+-- Per-template layout, written by desktop-template (wms/switcher) when a template
+-- is applied; the values above are the night-sea defaults. Re-read every draw
+-- (a tiny file), so switching templates shows up within one update_interval.
+local LAYOUT_FILE = (os.getenv('XDG_STATE_HOME') or (os.getenv('HOME') .. '/.local/state'))
+                    .. '/desktop-template/clock-layout.lua'
+local DEFAULT_RING = RING
+local STATS_COLS, STATS_COL_STEP = 2, LEFT.stats_col
+
+local function load_layout()
+  local ok, l = pcall(dofile, LAYOUT_FILE)
+  if not ok or type(l) ~= 'table' then return end
+  TOP, BOTTOM = l.top or 64, l.bottom or 470
+  LEFT.x = l.left or 84
+  LEFT.day_top = TOP + 34
+  LEFT.stats_top = BOTTOM + (l.statsGap or 70)
+  LEFT.stats_row = l.statsRow or 64
+  STATS_COLS, STATS_COL_STEP = l.statsColumns or 2, l.statsColumnStep or 170
+  RIGHT.edge = l.right or 1840
+  WHITE = l.ink or { 0.90, 0.95, 1.00 }
+  BLUE = l.accent or { 0.60, 0.80, 0.98 }
+  if l.ring == false then
+    RING = nil
+  elseif type(l.ring) == 'table' then
+    RING = { cx = l.ring.cx, cy = l.ring.cy, r = l.ring.r, arcs = l.ring.arcs,
+             width = DEFAULT_RING.width, alpha = DEFAULT_RING.alpha, soft = DEFAULT_RING.soft }
+  else
+    RING = DEFAULT_RING
+  end
+end
+
 ------------------------------------------------------------------ helpers
 local UTF8 = '[%z\1-\127\194-\244][\128-\191]*'   -- one UTF-8 character
 local function rgba(cr, c, a) cairo_set_source_rgba(cr, c[1], c[2], c[3], a * MASTER) end
@@ -275,7 +305,8 @@ function conky_main()
   local minute  = os.date('%M')
   local ampm    = os.date('%p')
 
-  draw_ring(cr)
+  load_layout()
+  if RING then draw_ring(cr) end
 
   ---------------------------------------------------------------- LEFT: date
   local L = LEFT
@@ -324,15 +355,17 @@ function conky_main()
     local t    = cpu_temp()
     local tcol = (t and t >= 90) and HOT or (t and t >= 75) and WARM or WHITE
     local g, gname = gpu_usage()
-    local x1, x2 = L.x, L.x + L.stats_col
-    local y0, dy = L.stats_top, L.stats_row
-    draw_stat(cr, 'CPU',  cpu .. '%',                      x1, y0)
-    draw_stat(cr, 'TEMP', t and (t .. '°C') or '—',        x2, y0, tcol)
-    draw_stat(cr, 'RAM',  mem .. '%',                      x1, y0 + dy)
-    draw_stat(cr, 'SWAP', swap and (swap .. '%') or '—',   x2, y0 + dy)
-    draw_stat(cr, gname and ('GPU · ' .. gname) or 'GPU',
-                  g and (g .. '%') or '—',                 x1, y0 + 2 * dy)
-    draw_stat(cr, 'BAT',  bat .. '%',                      x2, y0 + 2 * dy)
+    -- 2 columns x 3 rows, or 3 x 2 (statsColumns in the template)
+    local function at(i)
+      return L.x + (i % STATS_COLS) * STATS_COL_STEP, L.stats_top + math.floor(i / STATS_COLS) * L.stats_row
+    end
+    local x, y
+    x, y = at(0); draw_stat(cr, 'CPU',  cpu .. '%',                    x, y)
+    x, y = at(1); draw_stat(cr, 'TEMP', t and (t .. '°C') or '—',      x, y, tcol)
+    x, y = at(2); draw_stat(cr, 'RAM',  mem .. '%',                    x, y)
+    x, y = at(3); draw_stat(cr, 'SWAP', swap and (swap .. '%') or '—', x, y)
+    x, y = at(4); draw_stat(cr, gname and ('GPU · ' .. gname) or 'GPU', g and (g .. '%') or '—', x, y)
+    x, y = at(5); draw_stat(cr, 'BAT',  bat .. '%',                    x, y)
   end
 
   cairo_destroy(cr)

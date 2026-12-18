@@ -5,7 +5,8 @@ import org.kde.plasma.plasma5support as P5Support
 
 // Rainmeter Clock: Plasma desktop widget version of the conky clock.
 // Drawing lives in Scene.qml; this file feeds it the time, the stats and the
-// per-instance settings (origin, scale, ring) written by rainmeter.nix.
+// per-instance settings (origin, scale, ring, template layout) written by desktop-template
+// (wms/switcher).
 PlasmoidItem {
     id: root
 
@@ -21,7 +22,7 @@ PlasmoidItem {
     // draws, so disable input on that container: Qt then delivers clicks to
     // whatever is below (desktop icons, the desktop's right-click menu).
     // Side effect: the pieces cannot be dragged/resized in Edit Mode (the
-    // layout comes from rainmeter.nix anyway). If a future Plasma names the
+    // layout comes from desktop-template anyway). If a future Plasma names the
     // container differently, nothing is disabled and the clock still works.
     property int clickThroughTries: 0
     Timer {
@@ -148,6 +149,10 @@ PlasmoidItem {
 
     fullRepresentation: Scene {
         showRing: Plasmoid.configuration.ring
+        layout: {
+            try { return JSON.parse(Plasmoid.configuration.layout || "{}") }
+            catch (e) { return {} }
+        }
         originX: Plasmoid.configuration.originX
         originY: Plasmoid.configuration.originY
         sceneScale: Plasmoid.configuration.scale
