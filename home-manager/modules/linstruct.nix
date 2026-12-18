@@ -12,6 +12,6 @@
 
     projectsDir = "/home/gibekkk/Documents/Projects/Construct/game-archives";
     exportDir= "/home/gibekkk/Documents/Projects/Construct";
-    theme = "catppuccin-frappe";
+    theme = "catppuccin-mocha";
   };
 }
